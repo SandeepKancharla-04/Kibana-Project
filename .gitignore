@@ -1,0 +1,258 @@
+# Enterprise Kibana .gitignore
+# This file excludes sensitive and generated files from version control
+
+# =============================================================================
+# ENVIRONMENT & CONFIGURATION
+# =============================================================================
+
+# Environment files (contain sensitive data)
+.env
+.env.local
+.env.production
+.env.staging
+.env.development
+
+# Configuration overrides
+config/local/
+config/secrets/
+
+# =============================================================================
+# SECURITY & CERTIFICATES
+# =============================================================================
+
+# SSL/TLS certificates and keys
+certs/
+*.key
+*.crt
+*.pem
+*.p12
+*.pfx
+*.csr
+*.srl
+
+# Private keys and sensitive files
+private/
+secrets/
+*.priv
+*.secret
+
+# =============================================================================
+# DOCKER & CONTAINERS
+# =============================================================================
+
+# Docker volumes and data
+docker/data/
+elasticsearch_data/
+volumes/
+
+# Docker build context
+.dockerignore
+Dockerfile.local
+
+# Container logs
+container-logs/
+*.log
+
+# =============================================================================
+# ELASTICSEARCH & KIBANA
+# =============================================================================
+
+# Elasticsearch data directories
+data/
+elasticsearch/
+logs/
+
+# Kibana saved objects (can be exported/imported)
+.kibana/
+saved_objects/
+
+# Index snapshots and backups
+snapshots/
+backups/
+*.snapshot
+
+# =============================================================================
+# LOGS & MONITORING
+# =============================================================================
+
+# Application logs
+logs/
+*.log
+*.out
+*.err
+
+# Monitoring data
+monitoring/
+metrics/
+health-checks/
+
+# =============================================================================
+# BUILD & DEPLOYMENT
+# =============================================================================
+
+# Build artifacts
+build/
+dist/
+target/
+*.tar.gz
+*.zip
+
+# Deployment files
+deploy/
+releases/
+artifacts/
+
+# =============================================================================
+# DEVELOPMENT & TESTING
+# =============================================================================
+
+# Node.js dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# =============================================================================
+# TEMPORARY FILES
+# =============================================================================
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# Cache files
+.cache/
+cache/
+*.cache
+
+# =============================================================================
+# BACKUP & ARCHIVE
+# =============================================================================
+
+# Backup files
+*.bak
+*.backup
+*.old
+*.orig
+
+# Archive files
+*.tar
+*.tar.gz
+*.zip
+*.rar
+*.7z
+
+# =============================================================================
+# SYSTEM FILES
+# =============================================================================
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# =============================================================================
+# MONITORING & ALERTING
+# =============================================================================
+
+# Alerting rules and configurations
+alerts/
+rules/
+notifications/
+
+# Performance data
+performance/
+benchmarks/
+load-tests/
+
+# =============================================================================
+# DOCUMENTATION & REPORTS
+# =============================================================================
+
+# Generated documentation
+docs/generated/
+docs/build/
+docs/_build/
+
+# Reports and exports
+reports/
+exports/
+*.pdf
+*.html
+*.csv
+
+# =============================================================================
+# CI/CD & AUTOMATION
+# =============================================================================
+
+# CI/CD artifacts
+.ci/
+.circleci/
+.github/workflows/local/
+.github/actions/local/
+
+# Deployment scripts output
+deploy-output/
+deploy-logs/
+
+# =============================================================================
+# CUSTOM EXCLUSIONS
+# =============================================================================
+
+# Project-specific exclusions
+local-overrides/
+custom-configs/
+vendor/
+third-party/
+
+# =============================================================================
+# KEEP THESE FILES
+# =============================================================================
+
+# Don't ignore these important files
+!.env.example
+!config/example/
+!scripts/example/
+!docs/example/
+!tests/example/
+
+# =============================================================================
+# NOTES
+# =============================================================================
+
+# Remember to:
+# 1. Never commit .env files with real credentials
+# 2. Keep certificates and private keys out of version control
+# 3. Export/import Kibana objects instead of committing them
+# 4. Use environment-specific configuration files
+# 5. Document all configuration changes in README.md

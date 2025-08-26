@@ -1,0 +1,117 @@
+version: '3.8'
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: elasticsearch
+    environment:
+      - node.name=${ELASTIC_NODE_NAME:-node-1}
+      - cluster.name=${ELASTIC_CLUSTER_NAME:-enterprise-kibana}
+      - discovery.type=single-node
+      - bootstrap.memory_lock=true
+      - "ES_JAVA_OPTS=-Xms${ELASTICSEARCH_MEMORY:-2g} -Xmx${ELASTICSEARCH_MEMORY:-2g}"
+      - xpack.security.enabled=${ENABLE_SECURITY:-true}
+      - xpack.security.http.ssl.enabled=${ENABLE_SSL:-true}
+      - xpack.security.http.ssl.key=${SSL_CERT_PATH:-/usr/share/elasticsearch/config/certs/elasticsearch.key}
+      - xpack.security.http.ssl.certificate=${SSL_CERT_PATH:-/usr/share/elasticsearch/config/certs/elasticsearch.crt}
+      - xpack.security.http.ssl.certificate_authorities=${SSL_CERT_PATH:-/usr/share/elasticsearch/config/certs/ca.crt}
+      - xpack.security.transport.ssl.enabled=${ENABLE_SSL:-true}
+      - xpack.security.transport.ssl.key=${SSL_CERT_PATH:-/usr/share/elasticsearch/config/certs/elasticsearch.key}
+      - xpack.security.transport.ssl.certificate=${SSL_CERT_PATH:-/usr/share/elasticsearch/config/certs/elasticsearch.crt}
+      - xpack.security.transport.ssl.certificate_authorities=${SSL_CERT_PATH:-/usr/share/elasticsearch/config/certs/ca.crt}
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD:-changeme}
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+      - ./config/elasticsearch/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
+      - ./certs:/usr/share/elasticsearch/config/certs:ro
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    networks:
+      - elastic
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -k -u elastic:${ELASTIC_PASSWORD:-changeme} https://localhost:9200/_cluster/health | grep -q '\"status\":\"green\"\\|\"status\":\"yellow\"'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.0
+    container_name: kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=https://elasticsearch:9200
+      - ELASTICSEARCH_USERNAME=elastic
+      - ELASTICSEARCH_PASSWORD=${ELASTIC_PASSWORD:-changeme}
+      - ELASTICSEARCH_SSL_VERIFY=false
+      - SERVER_NAME=${KIBANA_SERVER_NAME:-kibana}
+      - SERVER_HOST=${KIBANA_SERVER_HOST:-0.0.0.0}
+      - SERVER_SSL_ENABLED=${ENABLE_SSL:-true}
+      - SERVER_SSL_KEY=${SSL_CERT_PATH:-/usr/share/kibana/config/certs/kibana.key}
+      - SERVER_SSL_CERTIFICATE=${SSL_CERT_PATH:-/usr/share/kibana/config/certs/kibana.crt}
+      - SERVER_SSL_CERTIFICATE_AUTHORITIES=${SSL_CERT_PATH:-/usr/share/kibana/config/certs/ca.crt}
+    volumes:
+      - ./config/kibana/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
+      - ./certs:/usr/share/kibana/config/certs:ro
+    ports:
+      - "5601:5601"
+    networks:
+      - elastic
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -k -f https://localhost:5601/api/status || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.11.0
+    container_name: logstash
+    environment:
+      - ELASTICSEARCH_HOSTS=https://elasticsearch:9200
+      - ELASTICSEARCH_USERNAME=elastic
+      - ELASTICSEARCH_PASSWORD=${ELASTIC_PASSWORD:-changeme}
+      - ELASTICSEARCH_SSL_VERIFY=false
+      - "LS_JAVA_OPTS=-Xms${LOGSTASH_MEMORY:-512m} -Xmx${LOGSTASH_MEMORY:-512m}"
+    volumes:
+      - ./config/logstash/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
+      - ./config/logstash/pipelines.yml:/usr/share/logstash/config/pipelines.yml:ro
+      - ./config/logstash/pipelines:/usr/share/logstash/pipeline:ro
+      - ./certs:/usr/share/logstash/config/certs:ro
+    ports:
+      - "5044:5044"
+      - "5000:5000/tcp"
+      - "5000:5000/udp"
+      - "9600:9600"
+    networks:
+      - elastic
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -f http://localhost:9600 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+volumes:
+  elasticsearch_data:
+    driver: local
+
+networks:
+  elastic:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
